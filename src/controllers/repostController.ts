@@ -2,6 +2,29 @@ import type { RequestHandler } from "express";
 import { prisma } from "../config/prisma.ts";
 import { NotFoundError } from "../utils/errors.ts";
 import { getAuthenticatedUser } from "../middlewares/auth.ts";
+import { buildPostSelect, mapToPostResponse } from "../mappers/postMapper.ts";
+
+export const listCurrentUserReposts: RequestHandler = async (req, res) => {
+  const { id } = getAuthenticatedUser(req.user);
+
+  const reposts = await prisma.repost.findMany({
+    where: {
+      userId: id,
+    },
+    select: {
+      post: {
+        ...buildPostSelect(id),
+      },
+    },
+    orderBy: {
+      repostedAt: "desc",
+    },
+  });
+
+  const repostedPosts = reposts.map((repost) => mapToPostResponse(repost.post));
+
+  res.json(repostedPosts);
+};
 
 export const repostPost: RequestHandler = async (req, res) => {
   const { id } = getAuthenticatedUser(req.user);

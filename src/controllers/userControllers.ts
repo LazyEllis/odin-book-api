@@ -258,28 +258,6 @@ export const listUserReposts: RequestHandler = async (req, res) => {
   res.json(repostedPosts);
 };
 
-export const listCurrentUserReposts: RequestHandler = async (req, res) => {
-  const { id } = getAuthenticatedUser(req.user);
-
-  const reposts = await prisma.repost.findMany({
-    where: {
-      userId: id,
-    },
-    select: {
-      post: {
-        ...buildPostSelect(id),
-      },
-    },
-    orderBy: {
-      repostedAt: "desc",
-    },
-  });
-
-  const repostedPosts = reposts.map((repost) => mapToPostResponse(repost.post));
-
-  res.json(repostedPosts);
-};
-
 export const listUserLikes: RequestHandler = async (req, res) => {
   const { userId } = req.params;
 

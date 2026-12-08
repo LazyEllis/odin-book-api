@@ -15,7 +15,6 @@ import {
   listCurrentUserFollowers,
   listCurrentUserPosts,
   listCurrentUserReplies,
-  listCurrentUserReposts,
   listUserFollowers,
   listUserFollowing,
   listUserLikes,
@@ -42,8 +41,6 @@ userRouter.put("/me", requireAuth, validateUserUpdate, updateCurrentUser);
 userRouter.get("/me/posts", requireAuth, listCurrentUserPosts);
 
 userRouter.get("/me/replies", requireAuth, listCurrentUserReplies);
-
-userRouter.get("/me/reposts", requireAuth, listCurrentUserReposts);
 
 userRouter.get("/me/followers", requireAuth, listCurrentUserFollowers);
 

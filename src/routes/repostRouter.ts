@@ -1,9 +1,15 @@
 import { Router } from "express";
 import { requireAuth } from "../middlewares/auth.ts";
 import { validatePostId } from "../validators/postValidators.ts";
-import { repostPost, unrepostPost } from "../controllers/repostController.ts";
+import {
+  listCurrentUserReposts,
+  repostPost,
+  unrepostPost,
+} from "../controllers/repostController.ts";
 
 const repostRouter = Router();
+
+repostRouter.get("/", requireAuth, listCurrentUserReposts);
 
 repostRouter.put("/:postId", requireAuth, validatePostId, repostPost);
 
