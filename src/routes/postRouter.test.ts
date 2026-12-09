@@ -461,6 +461,108 @@ describe("GET /posts", () => {
       ]),
     );
   });
+
+  it("filters posts by their text when a search term is specified", async () => {
+    const { token } = await createUser();
+
+    const { body: post } = await request(app)
+      .post("/posts")
+      .auth(token, { type: "bearer" })
+      .send({ text: "This is my first post" });
+
+    await request(app)
+      .post("/posts")
+      .auth(token, { type: "bearer" })
+      .send({ text: "This is another post" });
+
+    const res = await request(app)
+      .get(`/posts?q=first+post`)
+      .expect("Content-Type", /json/)
+      .expect(200);
+
+    expect(res.body).toEqual([post]);
+  });
+
+  it("filters posts by their author's username when a search term is specified", async () => {
+    const { user, token } = await createUser();
+    const { token: otherToken } = await createUser({ username: "LazyEllis" });
+
+    const { body: post } = await request(app)
+      .post("/posts")
+      .auth(token, { type: "bearer" })
+      .send({ text: "This is my first post" });
+
+    await request(app)
+      .post("/posts")
+      .auth(otherToken, { type: "bearer" })
+      .send({ text: "This post was authored by another user" });
+
+    const { body: reply } = await request(app)
+      .post("/posts")
+      .auth(otherToken, { type: "bearer" })
+      .send({ text: "This is a reply to some post", inReplyToPostId: post.id });
+
+    const { body: quote } = await request(app)
+      .post("/posts")
+      .auth(otherToken, { type: "bearer" })
+      .send({ text: "This posts quotes another post", quotedPostId: post.id });
+
+    const res = await request(app)
+      .get(`/posts?q=${user.username}`)
+      .expect("Content-Type", /json/)
+      .expect(200);
+
+    expect(res.body).toHaveLength(3);
+    expect(res.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: post.id, text: post.text }),
+        expect.objectContaining({ id: reply.id, text: reply.text }),
+        expect.objectContaining({ id: quote.id, text: quote.text }),
+      ]),
+    );
+  });
+
+  it("filters posts by their author's display name when a search term is specified", async () => {
+    const { token } = await createUser();
+    const { user, token: otherToken } = await createUser({
+      name: "Elliot",
+      username: "LazyEllis",
+    });
+
+    await request(app)
+      .post("/posts")
+      .auth(token, { type: "bearer" })
+      .send({ text: "This is my first post" });
+
+    const { body: post } = await request(app)
+      .post("/posts")
+      .auth(otherToken, { type: "bearer" })
+      .send({ text: "This post was authored by another user" });
+
+    const { body: reply } = await request(app)
+      .post("/posts")
+      .auth(token, { type: "bearer" })
+      .send({ text: "This is a reply to some post", inReplyToPostId: post.id });
+
+    const { body: quote } = await request(app)
+      .post("/posts")
+      .auth(token, { type: "bearer" })
+      .send({ text: "This posts quotes another post", quotedPostId: post.id });
+
+    const res = await request(app)
+      .get(`/posts?q=${user.name}`)
+      .expect("Content-Type", /json/)
+      .expect(200);
+
+    expect(res.body).toHaveLength(3);
+    expect(res.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: post.id, text: post.text }),
+        expect.objectContaining({ id: reply.id, text: reply.text }),
+        expect.objectContaining({ id: quote.id, text: quote.text }),
+      ]),
+    );
+  });
 });
 
 describe("GET /posts/:postId", () => {

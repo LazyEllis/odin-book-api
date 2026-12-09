@@ -6,8 +6,40 @@ import { buildPostSelect, mapToPostResponse } from "../mappers/postMapper.ts";
 import { buildUserSelect, mapToUserResponse } from "../mappers/userMapper.ts";
 
 export const listPosts: RequestHandler = async (req, res) => {
+  const { q } = req.query;
+
   const rawPosts = await prisma.post.findMany({
     ...buildPostSelect(req.user?.id),
+    ...(q && {
+      where: {
+        OR: [
+          {
+            text: {
+              contains: String(q),
+            },
+          },
+          {
+            author: {
+              OR: [{ name: String(q) }, { username: String(q) }],
+            },
+          },
+          {
+            quotedPost: {
+              author: {
+                OR: [{ name: String(q) }, { username: String(q) }],
+              },
+            },
+          },
+          {
+            repliedTo: {
+              author: {
+                OR: [{ name: String(q) }, { username: String(q) }],
+              },
+            },
+          },
+        ],
+      },
+    }),
     orderBy: {
       createdAt: "desc",
     },

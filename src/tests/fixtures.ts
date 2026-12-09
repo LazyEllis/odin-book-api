@@ -39,10 +39,11 @@ export const userUpdatePayload = {
 };
 
 export const createUser = async ({
+  name = "John Doe",
   username = "john_doe_123",
 } = {}): Promise<UserWithToken> => {
   const userRes = await request(app).post("/users").send({
-    name: "John Doe",
+    name,
     username,
     password: "Password123!",
     passwordConfirmation: "Password123!",
