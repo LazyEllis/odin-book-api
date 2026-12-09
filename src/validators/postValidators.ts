@@ -1,4 +1,4 @@
-import { body, param } from "express-validator";
+import { body, param, query } from "express-validator";
 import { validate } from "../middlewares/validation.ts";
 import { prisma } from "../config/prisma.ts";
 
@@ -47,6 +47,13 @@ export const validatePost = validate([
       }
     })
     .optional({ values: "null" }),
+]);
+
+export const validatePostSearch = validate([
+  query("query")
+    .trim()
+    .notEmpty()
+    .withMessage("The search query must not be empty."),
 ]);
 
 export const validatePostId = validate([

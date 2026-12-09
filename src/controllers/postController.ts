@@ -6,40 +6,91 @@ import { buildPostSelect, mapToPostResponse } from "../mappers/postMapper.ts";
 import { buildUserSelect, mapToUserResponse } from "../mappers/userMapper.ts";
 
 export const listPosts: RequestHandler = async (req, res) => {
-  const { q } = req.query;
+  const rawPosts = await prisma.post.findMany({
+    ...buildPostSelect(req.user?.id),
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+
+  const posts = rawPosts.map(mapToPostResponse);
+
+  res.json(posts);
+};
+
+export const searchPosts: RequestHandler = async (req, res) => {
+  const { query } = req.query;
 
   const rawPosts = await prisma.post.findMany({
     ...buildPostSelect(req.user?.id),
-    ...(q && {
-      where: {
-        OR: [
-          {
-            text: {
-              contains: String(q),
-            },
+    where: {
+      OR: [
+        {
+          text: {
+            contains: String(query),
+            mode: "insensitive",
           },
-          {
+        },
+        {
+          author: {
+            OR: [
+              {
+                name: {
+                  contains: String(query),
+                  mode: "insensitive",
+                },
+              },
+              {
+                username: {
+                  equals: String(query),
+                  mode: "insensitive",
+                },
+              },
+            ],
+          },
+        },
+        {
+          quotedPost: {
             author: {
-              OR: [{ name: String(q) }, { username: String(q) }],
+              OR: [
+                {
+                  name: {
+                    contains: String(query),
+                    mode: "insensitive",
+                  },
+                },
+                {
+                  username: {
+                    equals: String(query),
+                    mode: "insensitive",
+                  },
+                },
+              ],
             },
           },
-          {
-            quotedPost: {
-              author: {
-                OR: [{ name: String(q) }, { username: String(q) }],
-              },
+        },
+        {
+          repliedTo: {
+            author: {
+              OR: [
+                {
+                  name: {
+                    contains: String(query),
+                    mode: "insensitive",
+                  },
+                },
+                {
+                  username: {
+                    equals: String(query),
+                    mode: "insensitive",
+                  },
+                },
+              ],
             },
           },
-          {
-            repliedTo: {
-              author: {
-                OR: [{ name: String(q) }, { username: String(q) }],
-              },
-            },
-          },
-        ],
-      },
-    }),
+        },
+      ],
+    },
     orderBy: {
       createdAt: "desc",
     },

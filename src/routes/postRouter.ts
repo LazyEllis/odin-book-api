@@ -9,12 +9,19 @@ import {
   listPostReplies,
   listPostReposters,
   listPosts,
+  searchPosts,
 } from "../controllers/postController.ts";
-import { validatePost, validatePostId } from "../validators/postValidators.ts";
+import {
+  validatePost,
+  validatePostId,
+  validatePostSearch,
+} from "../validators/postValidators.ts";
 
 const postRouter = Router();
 
 postRouter.get("/", optionalAuth, listPosts);
+
+postRouter.get("/search", optionalAuth, validatePostSearch, searchPosts);
 
 postRouter.post("/", requireAuth, validatePost, createPost);
 
