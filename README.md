@@ -2,6 +2,16 @@
 
 This is a REST API for the social media platform inspired by Twitter. It allows users to post messages, follow users and explore content. This API is built with Express using PostgreSQL as the database.
 
+## Features
+
+- Username/Password Authentication
+- GitHub Authentication
+- Profile Customization
+- User Following
+- Post Creation
+- Post Search
+- Post Interactions (Replies, Quotes, Reposts, Likes and Bookmarks)
+
 ## Pre-Requisites
 
 - Node.js (v22.18.0+)
