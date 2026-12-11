@@ -81,7 +81,7 @@ passport.use(
     {
       clientID: process.env.GITHUB_CLIENT_ID,
       clientSecret: process.env.GITHUB_CLIENT_SECRET,
-      callbackURL: "/auth/github/callback",
+      callbackURL: `${process.env.GITHUB_AUTH_URL}/auth/github/callback`,
     },
     async (
       _accessToken: string,
